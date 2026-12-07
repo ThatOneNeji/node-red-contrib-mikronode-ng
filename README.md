@@ -54,6 +54,12 @@ row into `{tx: {...}, rx: {...}, ...}` with those pulled apart. Best-effort: a r
 doesn't match the expected shape is left raw rather than dropped or erroring. Not
 available for new CAPsMAN, which uses different field names entirely.
 
+On RouterOS before 7.25.0, old CAPsMAN's `last-ip` field can have its octets reversed
+(e.g. `1.88.168.192` for `192.168.88.1`). MikroTik fixed this in 7.25.0. The value is
+passed through exactly as RouterOS sends it, with or without the transform - a reversed
+address is still a valid IP, so it can't be detected and swapped back reliably. Upgrade
+to 7.25.0 or later if you need correct `last-ip` values.
+
 If a data node's command traps (e.g. an interface that doesn't currently exist), it
 retries automatically every 30 seconds rather than staying silent forever - useful for
 a target that may only exist some of the time (a VPN peer, a dynamically created

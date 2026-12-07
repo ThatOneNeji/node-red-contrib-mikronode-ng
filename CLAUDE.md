@@ -61,8 +61,22 @@ device: 0 rows in the wrong channel). Since 1.7.0 a snapshot's rows also arrive 
    whether the node should track rows by `.id` and fill in the removed row (or mark it, e.g.
    `payload: [{...lastKnownRow, ".dead": true}]`), or just document it in the README. Note `.dead` is the
    string `"true"`, not a boolean (`parseItems` only converts numbers).
+   **`mikrotik-log`** gets them too, e.g. `{".id":"*D5",".dead":"true"}` right after a new entry: that's
+   RouterOS dropping its oldest in-memory log line as each new one arrives, not an error (seen on a device
+   2026-11-04). Probably filter these out of the log node (or make it an option) rather than sending them.
+   Since mikronode-ng 1.7.0 each row is its own `read`, so it arrives as a separate message, never in the
+   same array as the new entry.
 4. **If channels ever get names** (for debugging/`channel.id`), ids must be unique per connection: two nodes
    with the same topic on one device would collide. Use `node.id`, not the topic.
+
+## RouterOS quirks
+
+- **`last-ip` reversed before 7.25.0** (`/caps-man/registration-table`, old CAPsMAN): octets can arrive
+  reversed, e.g. `1.88.168.192` for `192.168.88.1`; MikroTik fixed it in 7.25.0 (reported by the user,
+  2026-11). Passed through as-is, deliberately: a reversed address is still a valid IP, so it can't be
+  detected per row - only via the device's RouterOS version, which isn't worth it for a fixed bug.
+  Documented in the README. The fixture `'21.73.168.192'` in `test/capsman-old-transform_spec.js` is such a
+  reversed address from a pre-7.25 device, not a typo.
 
 ## Conventions
 
