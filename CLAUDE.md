@@ -28,7 +28,7 @@ upgrade), run the matching example to tell a device/API problem from a problem i
   connection, optional one-shot `snapshotCommand` (its `done` is sent as the first message), then the
   long-running `command` (`read` rows -> messages). Reopens on every (re)connect; retries every 30s on a trap.
 - Feature nodes (`mikrotik-traffic`, `-routes`, `-wifi-registration`, `-wifi-config`, `-ovpn-client`,
-  `-log`) are just a `feature` object (`topic`, `command`, `buildParams`, optional snapshot/transform)
+  `-log`, `-wireguard`) are just a `feature` object (`topic`, `command`, `buildParams`, optional snapshot/transform)
   passed to `createMonitorNode`.
 - Messages: `{topic, name, hostname, cmd, timestamp (epoch ms), payload: parseItems(rows)}`. `cmd` is the
   command path the rows came from (snapshot or main, no params). The topic comes
@@ -45,7 +45,10 @@ the long-running command (see Conventions, test in `test/monitor-node-savebuffer
 bumped to `^1.7.0` (fixes replies of several channels on one connection getting merged, confirmed on a
 device: 0 rows in the wrong channel). Since 1.7.0 a snapshot's rows also arrive as `read`;
 `monitor-node.js` skips them while the snapshot runs, its `done` sends the table. Bumped to `^1.8.0`
-(examples only: `monitorWireguard.js`, no library code changes).
+(examples only: `monitorWireguard.js`, no library code changes). New `mikrotik-wireguard` node
+(`/interface/wireguard/peers/print =interval=N`, optional `/interface/wireguard/print` snapshot, topic
+`wireguard`, keys redacted; live test passed on a device 2026-12-07). `monitor-node.js`'s snapshot `done`
+listener now ignores any `done` after the snapshot (see to-do 2).
 
 1. **`mikrotik-log`: confirm on a device.** Node, spec, example flow and README entry are in; the live test
    (`mikrotik-log in follow mode ...` in `test/integration/live-device_spec.js`) hasn't been run against a
@@ -54,7 +57,9 @@ device: 0 rows in the wrong channel). Since 1.7.0 a snapshot's rows also arrive 
    clients: `print =interval=N` on an empty table emits `done` with no rows each tick, not `read`.
    `monitor-node.js` only listens for `done` when there's a snapshot command, so in interval mode an empty
    table (e.g. the last client leaves) produces **no message at all** rather than an empty payload.
-   Confirm on a device and decide whether to send `[]`.
+   Confirm on a device and decide whether to send `[]`. With a snapshot (`mikrotik-wireguard`'s interface
+   list), those per-tick `done`s used to go out labelled as the snapshot; that is now ignored, so the
+   empty-peer-table case also sends nothing.
 3. **Removals in change-only (`listen`) mode arrive as `{".id":"*8",".dead":"true"}`** - only the id, no
    MAC/address/name (confirmed on a device 2026-11-04 with the wifi registration table; same for
    `/ip/route/listen` and `/ip/address/listen`). Nothing here handles `.dead` yet: the message goes out

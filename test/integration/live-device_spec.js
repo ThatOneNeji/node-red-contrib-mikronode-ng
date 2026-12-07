@@ -15,6 +15,7 @@ const mikrotikConfigNode = require('../../nodes/mikrotik-config.js');
 const mikrotikRoutesNode = require('../../nodes/mikrotik-routes.js');
 const mikrotikStatusNode = require('../../nodes/mikrotik-status.js');
 const mikrotikLogNode = require('../../nodes/mikrotik-log.js');
+const mikrotikWireguardNode = require('../../nodes/mikrotik-wireguard.js');
 
 helper.init(require.resolve('node-red'));
 
@@ -165,6 +166,43 @@ describe('live device integration', function () {
                     msg.should.have.property('topic', 'log');
                     msg.payload.should.have.length(1);
                     msg.payload[0].should.have.properties(['.id', 'time', 'topics', 'message']);
+                    done();
+                } catch (err) {
+                    done(err);
+                }
+            });
+        });
+    });
+
+    it('mikrotik-wireguard should list the WireGuard interfaces from a real device', function (done) {
+        if (!HOST || !USER || !PASSWORD) {
+            return this.skip();
+        }
+        // The interface list is the first message even with no interfaces or peers.
+        const flow = [
+            { id: 'n1', type: 'mikrotik-wireguard', device: 'c1', listInterfaces: true, interval: '5', wires: [['n2']] },
+            { id: 'c1', type: 'mikrotik-config', host: HOST, reconnect: false },
+            { id: 'n2', type: 'helper' }
+        ];
+        const credentials = { c1: { user: USER, password: PASSWORD } };
+        helper.load([mikrotikConfigNode, mikrotikWireguardNode], flow, credentials, function () {
+            const n2 = helper.getNode('n2');
+            let finished = false;
+            n2.on('input', function (msg) {
+                if (finished) {
+                    return;
+                }
+                finished = true;
+                try {
+                    msg.should.have.property('topic', 'wireguard');
+                    msg.should.have.property('cmd', '/interface/wireguard/print');
+                    msg.payload.should.be.an.Array();
+                    msg.payload.forEach(function (row) {
+                        row.should.have.property('name');
+                        if ('private-key' in row) {
+                            row['private-key'].should.equal('<redacted>');
+                        }
+                    });
                     done();
                 } catch (err) {
                     done(err);

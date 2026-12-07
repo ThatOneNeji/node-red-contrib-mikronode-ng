@@ -34,6 +34,15 @@ Node-RED nodes for monitoring MikroTik RouterOS devices, built on
   live for configured OVPN client interfaces (including disabled ones) and lets you
   pick from a checkbox list instead of typing names by hand - use "Refresh from
   device" if you add this node before the device has deployed/connected.
+- `mikrotik-wireguard` — WireGuard peers of every WireGuard interface
+  (`/interface/wireguard/peers/print =interval=N`), topic `wireguard`, one message per
+  peer each **Interval** (1-60s, default 5). The live state is in the peer rows:
+  `last-handshake` (absent until the first handshake), `rx`/`tx` bytes and
+  `current-endpoint-address`/`-port`; each row names its `interface`, and `.section`
+  goes up by one each interval, so rows with the same value are one tick. **List the
+  WireGuard interfaces first** (on by default) sends the interface table
+  (`/interface/wireguard/print`) once as the first message, `msg.cmd` tells the two
+  apart. `private-key` and `preshared-key` are always replaced with `"<redacted>"`.
 - `mikrotik-log` — the system log (`/log/print`), topic `log`, one message per entry.
   **Entries** picks `New only` (`=follow-only=`, the default) or `Previous, then new`
   (`=follow=`: everything still in the device's log buffer, then new entries - sent

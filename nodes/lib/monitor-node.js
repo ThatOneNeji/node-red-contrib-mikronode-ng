@@ -98,6 +98,14 @@ module.exports = function createMonitorNode(RED, MikroNode, feature) {
                     node.status({ fill: 'green', shape: 'dot', text: 'connected' });
                 });
                 channel.on('done', function (data) {
+                    // Only the snapshot's own done. A main `print =interval=N` on an empty
+                    // table also emits done (no rows) every tick (seen with mikronode-ng's
+                    // example on a device with no wifi clients); that would otherwise go out
+                    // labelled as the snapshot. The library emits the snapshot's done before
+                    // the main command's write callback, so `running` is still the snapshot.
+                    if (running !== snapshotCommand) {
+                        return;
+                    }
                     send(snapshotCommand, data);
                 });
             }
