@@ -34,6 +34,15 @@ Node-RED nodes for monitoring MikroTik RouterOS devices, built on
   live for configured OVPN client interfaces (including disabled ones) and lets you
   pick from a checkbox list instead of typing names by hand - use "Refresh from
   device" if you add this node before the device has deployed/connected.
+- `mikrotik-wireguard` — WireGuard peers of every WireGuard interface
+  (`/interface/wireguard/peers/print =interval=N`), topic `wireguard`, one message per
+  peer each **Interval** (1-60s, default 5). The live state is in the peer rows:
+  `last-handshake` (absent until the first handshake), `rx`/`tx` bytes and
+  `current-endpoint-address`/`-port`; each row names its `interface`, and `.section`
+  goes up by one each interval, so rows with the same value are one tick. **List the
+  WireGuard interfaces first** (on by default) sends the interface table
+  (`/interface/wireguard/print`) once as the first message, `msg.cmd` tells the two
+  apart. `private-key` and `preshared-key` are always replaced with `"<redacted>"`.
 - `mikrotik-log` — the system log (`/log/print`), topic `log`, one message per entry.
   **Entries** picks `New only` (`=follow-only=`, the default) or `Previous, then new`
   (`=follow=`: everything still in the device's log buffer, then new entries - sent
@@ -53,6 +62,12 @@ here (a `"tx,rx"` comma-pair for `bytes`/`packets`, a combined rate+width string
 row into `{tx: {...}, rx: {...}, ...}` with those pulled apart. Best-effort: a row that
 doesn't match the expected shape is left raw rather than dropped or erroring. Not
 available for new CAPsMAN, which uses different field names entirely.
+
+On RouterOS before 7.25.0, old CAPsMAN's `last-ip` field can have its octets reversed
+(e.g. `1.88.168.192` for `192.168.88.1`). MikroTik fixed this in 7.25.0. The value is
+passed through exactly as RouterOS sends it, with or without the transform - a reversed
+address is still a valid IP, so it can't be detected and swapped back reliably. Upgrade
+to 7.25.0 or later if you need correct `last-ip` values.
 
 If a data node's command traps (e.g. an interface that doesn't currently exist), it
 retries automatically every 30 seconds rather than staying silent forever - useful for

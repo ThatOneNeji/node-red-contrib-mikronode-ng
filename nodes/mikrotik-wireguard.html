@@ -1,0 +1,79 @@
+<script type="text/javascript">
+    RED.nodes.registerType('mikrotik-wireguard', {
+        category: 'network',
+        icon: 'hdd-rack.svg',
+        color: '#C0DEED',
+        defaults: {
+            name: { value: '' },
+            device: { value: '', type: 'mikrotik-config', required: true },
+            listInterfaces: { value: true },
+            interval: {
+                value: '5',
+                required: true,
+                validate: function (v) {
+                    const n = Number(v);
+                    return Number.isInteger(n) && n >= 1 && n <= 60;
+                }
+            }
+        },
+        inputs: 0,
+        outputs: 1,
+        paletteLabel: 'wireguard',
+        label: function () {
+            return this.name || 'wireguard';
+        }
+    });
+</script>
+
+<script type="text/html" data-template-name="mikrotik-wireguard">
+    <div class="form-row">
+        <label for="node-input-name"><i class="fa fa-tag"></i> Name</label>
+        <input type="text" id="node-input-name" placeholder="Name">
+    </div>
+    <div class="form-row">
+        <label for="node-input-device"><i class="fa fa-server"></i> Device</label>
+        <input type="text" id="node-input-device">
+    </div>
+    <div class="form-row">
+        <label for="node-input-interval"><i class="fa fa-clock-o"></i> Interval (s)</label>
+        <input type="text" id="node-input-interval" placeholder="5">
+    </div>
+    <div class="form-row">
+        <label for="node-input-listInterfaces">&nbsp;</label>
+        <input type="checkbox" id="node-input-listInterfaces" style="display:inline-block; width:auto; vertical-align:top;">
+        <label for="node-input-listInterfaces" style="width:auto;">List the WireGuard interfaces first</label>
+    </div>
+</script>
+
+<script type="text/html" data-help-name="mikrotik-wireguard">
+    <p>Monitors WireGuard peers: every peer of every WireGuard interface
+       (<code>/interface/wireguard/peers/print</code>), repeated on the interval.
+       The live state is in the peer rows themselves: <code>last-handshake</code>
+       (time since the last handshake, absent until the first one), <code>rx</code> /
+       <code>tx</code> (bytes) and <code>current-endpoint-address</code> /
+       <code>current-endpoint-port</code>. Each row names its <code>interface</code>;
+       <code>.section</code> goes up by one each interval, so rows with the same value
+       belong to the same tick.</p>
+    <p><b>Interval</b> is required, 1-60 seconds (default 5). Each interval re-sends
+       every peer, one message per peer.</p>
+    <p><b>List the WireGuard interfaces first</b> (on by default) sends the interface
+       table (<code>/interface/wireguard/print</code>: name, listen-port, mtu,
+       public-key, running, disabled) once as the first message, and again after every
+       reconnect.</p>
+    <p>Secrets are never sent: <code>private-key</code> and <code>preshared-key</code>
+       are replaced with <code>"&lt;redacted&gt;"</code>.</p>
+    <h3>Outputs</h3>
+    <dl class="message-properties">
+        <dt>topic <span class="property-type">string</span></dt>
+        <dd><code>"wireguard"</code>.</dd>
+        <dt>name <span class="property-type">string</span></dt>
+        <dd>the device's configured name (falls back to its host).</dd>
+        <dt>hostname <span class="property-type">string</span></dt>
+        <dd>the device's host.</dd>
+        <dt>cmd <span class="property-type">string</span></dt>
+        <dd><code>/interface/wireguard/print</code> for the interface list,
+            <code>/interface/wireguard/peers/print</code> for peer updates.</dd>
+        <dt>payload <span class="property-type">array</span></dt>
+        <dd>the full interface table, or a single peer row.</dd>
+    </dl>
+</script>

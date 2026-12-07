@@ -1,0 +1,61 @@
+[
+    {
+        "id": "c72bdc0d61de612e",
+        "type": "tab",
+        "label": "mikronode-ng",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "8d41c07e2b9f5a13",
+        "type": "debug",
+        "z": "c72bdc0d61de612e",
+        "name": "Mikronode WireGuard Debug",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "true",
+        "targetType": "full",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 520,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "3f6a92d1c4e7b058",
+        "type": "mikrotik-wireguard",
+        "z": "c72bdc0d61de612e",
+        "name": "",
+        "device": "2874e1122a96fad5",
+        "listInterfaces": true,
+        "interval": "5",
+        "x": 170,
+        "y": 120,
+        "wires": [
+            [
+                "8d41c07e2b9f5a13"
+            ]
+        ]
+    },
+    {
+        "id": "2874e1122a96fad5",
+        "type": "mikrotik-config",
+        "name": "mikronode-ng dev",
+        "host": "mikronode-ng.dev",
+        "port": "",
+        "tls": false,
+        "allowSelfSigned": false,
+        "reconnect": true
+    },
+    {
+        "id": "616e971919b3fda8",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-mikronode-ng": "0.1.1"
+        }
+    }
+]

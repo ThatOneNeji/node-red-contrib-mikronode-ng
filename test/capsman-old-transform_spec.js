@@ -20,6 +20,8 @@ describe('capsman-old-transform', function () {
         'tx-rate-set': 'CCK:1-11 OFDM:6-54 BW:1x-2x SGI:1x-2x HT:0-7',
         'eap-identity': '',
         'vlan-id': 200,
+        // Captured from a pre-7.25.0 device, which reversed the octets (really 192.168.73.21).
+        // Passed through as-is - see README. Not a typo.
         'last-ip': '21.73.168.192',
         comment: 'realitystorm - tasmota-12ABB4-2996 - sonoff01 - Lounge',
         '.section': 0
