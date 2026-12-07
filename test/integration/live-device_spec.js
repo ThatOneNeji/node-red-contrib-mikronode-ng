@@ -7,7 +7,7 @@
 //   MIKROTIK_HOST/USER/PASSWORD           - a reachable device, correct credentials
 //   MIKROTIK_BAD_HOST/BAD_USER/BAD_PASSWORD - a reachable device, wrong credentials
 //   MIKROTIK_DOWN_HOST                    - DNS resolves, nothing is listening
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 
 const should = require('should');
 const helper = require('node-red-node-test-helper');

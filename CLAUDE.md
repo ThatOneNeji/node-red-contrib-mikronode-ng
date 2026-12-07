@@ -44,7 +44,8 @@ the long-running command (see Conventions, test in `test/monitor-node-savebuffer
 `wifi-cfg-old` / `wifi-cfg-new`, no live test yet); `msg.cmd` (the command path the rows came from);
 bumped to `^1.7.0` (fixes replies of several channels on one connection getting merged, confirmed on a
 device: 0 rows in the wrong channel). Since 1.7.0 a snapshot's rows also arrive as `read`;
-`monitor-node.js` skips them while the snapshot runs, its `done` sends the table.
+`monitor-node.js` skips them while the snapshot runs, its `done` sends the table. Bumped to `^1.8.0`
+(examples only: `monitorWireguard.js`, no library code changes).
 
 1. **`mikrotik-log`: confirm on a device.** Node, spec, example flow and README entry are in; the live test
    (`mikrotik-log in follow mode ...` in `test/integration/live-device_spec.js`) hasn't been run against a
